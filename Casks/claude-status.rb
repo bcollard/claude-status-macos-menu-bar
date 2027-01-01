@@ -1,6 +1,6 @@
 cask "claude-status" do
-  version "0.2.5"
-  sha256 "f9983659d169b79bed811057eba2c4428f48445c89c7bc584dc7e796205a420c"
+  version "0.2.6"
+  sha256 "661dacd8f96c2ca3acb0306499304ad63d10aa21bcad36e6faed376a7aa83cb4"
 
   url "https://github.com/bcollard/claude-status-macos-menu-bar/releases/download/v#{version}/ClaudeStatus.dmg"
   name "Claude Status"

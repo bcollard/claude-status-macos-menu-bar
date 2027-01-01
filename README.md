@@ -24,7 +24,7 @@
 Claude Code logs every assistant turn locally in `~/.claude/projects/**/*.jsonl`, and Anthropic exposes per-plan usage at `api.anthropic.com/api/oauth/usage`. **Claude Status** stitches both together into a tiny native menu-bar item so you can answer "how much did today cost me?" / "am I about to hit my weekly cap?" without opening a browser.
 
 - **Reuses your existing Claude Code login** — reads the OAuth blob from the macOS Keychain. No new accounts, no API keys.
-- **Plan-aware** — Enterprise Extra Usage in USD, Pro/Max 5-hour + weekly buckets, per-model breakdown (Opus / Sonnet / Haiku).
+- **Plan-aware** — Enterprise Extra Usage in USD, Pro/Max 5-hour + weekly buckets, per-model breakdown at current list prices (Opus 5.6, Sonnet 5.6, Haiku 5.5, Fable 5.2 and older).
 - **Local-first** — token counts come from your existing `*.jsonl` logs. The API call is configurable and can be turned off entirely.
 - **Native** — Swift + SwiftUI `MenuBarExtra`. ~1.5k lines. No Electron, no background daemons.
 
@@ -72,7 +72,7 @@ The release build is signed with a Developer ID and notarized by Apple, so Gatek
 Three honest pieces of plumbing:
 
 1. **Keychain** — reads the OAuth blob Claude Code wrote to `svce="Claude Code-credentials"`. Picks the freshest entry by `expiresAt` (Claude Code may leave older `acct=<username>` and `acct=claude-code-user` entries around after an SSO re-login).
-2. **Local logs** — streams `~/.claude/projects/**/*.jsonl` line by line, filters by timestamp window, aggregates *input / output / cache-read / cache-write* per model.
+2. **Local logs** — streams `~/.claude/projects/**/*.jsonl` line by line, filters by timestamp window, counts each response once, aggregates *input / output / cache-read / cache-write* per model.
 3. **OAuth usage API** — `GET https://api.anthropic.com/api/oauth/usage` with the Bearer token. Honors `Retry-After` on 429s, keeps the last good values on screen during backoff.
 
 ```

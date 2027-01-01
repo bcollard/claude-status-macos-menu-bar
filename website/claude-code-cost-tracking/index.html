@@ -42,7 +42,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/favicon.svg">
 
-  <link rel="stylesheet" href="/styles.css?v=v0.2.5">
+  <link rel="stylesheet" href="/styles.css?v=v0.2.6">
 
   <script type="application/ld+json">
   {
@@ -136,7 +136,7 @@
     <a href="https://github.com/bcollard/claude-status-macos-menu-bar" class="nav-github" target="_blank" rel="noopener">
       GitHub →
     </a>
-    <a href="https://github.com/bcollard/claude-status-macos-menu-bar/releases/tag/v0.2.5" class="nav-version" target="_blank" rel="noopener" title="Latest release">v0.2.5</a>
+    <a href="https://github.com/bcollard/claude-status-macos-menu-bar/releases/tag/v0.2.6" class="nav-version" target="_blank" rel="noopener" title="Latest release">v0.2.6</a>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
       <span class="sun">☀</span>
       <span class="moon">☾</span>
@@ -152,8 +152,8 @@
 
 <h2>Where Claude Code stores usage</h2>
 <p>Session logs live in <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code>. Each assistant turn includes a <code>usage</code> block:</p>
-<pre><code>{ "timestamp": "2026-05-22T07:53:00.000Z",
-  "model": "claude-opus-4-7",
+<pre><code>{ "timestamp": "2027-01-01T07:53:00.000Z",
+  "model": "claude-opus-5-6",
   "usage": {
     "input_tokens": 3,
     "output_tokens": 412,
@@ -161,19 +161,36 @@
     "cache_read_input_tokens": 11164
   } }</code></pre>
 <p>The four counters are priced differently, so a cost estimate needs all of them.</p>
+<p>One response can span several lines: Claude Code writes a line per content block (text, each tool call) and repeats the same <code>usage</code> on each. Adding up every line counts the same tokens several times, so count each message id once.</p>
 
 <h2>How API-equivalent cost is computed</h2>
 <ol>
   <li>Stream every JSONL file and keep entries inside the time window (today, this week).</li>
   <li>Drop synthetic entries (<code>model == "&lt;synthetic&gt;"</code>).</li>
-  <li>Sum input, output, cache-read and cache-write tokens per model.</li>
-  <li>Multiply each sum by that model's price per million tokens.</li>
+  <li>Count each response once, by message id and request id.</li>
+  <li>Price each response with its model's rates for input, output, cache-read and cache-write tokens, then add up per model.</li>
 </ol>
 <p>On a Pro, Max, Team or Enterprise plan you are not billed per token. The figure shows what the same usage would cost through the API, which is useful for comparing plans and for spotting expensive sessions.</p>
 
+<h2 id="prices">Model prices used</h2>
+<p>Anthropic list prices in USD per million tokens, checked January 1, 2027. Opus 5.6 and Sonnet 5.6 are supported since Claude Status 0.2.6.</p>
+<table>
+  <thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Cache read</th></tr></thead>
+  <tbody>
+    <tr><td>Opus 5.6</td><td>$4</td><td>$20</td><td>$0.20</td></tr>
+    <tr><td>Opus 5.5</td><td>$4</td><td>$20</td><td>$0.20</td></tr>
+    <tr><td>Sonnet 5.6</td><td>$2</td><td>$10</td><td>$0.10</td></tr>
+    <tr><td>Sonnet 5.5</td><td>$2</td><td>$10</td><td>$0.10</td></tr>
+    <tr><td>Fable 5.2</td><td>$8</td><td>$40</td><td>$0.20</td></tr>
+    <tr><td>Haiku 5.5, prompts up to 100K tokens</td><td>$0.10</td><td>$0.50</td><td>$0.01</td></tr>
+    <tr><td>Haiku 5.5, prompts over 100K tokens</td><td>$0.50</td><td>$2.50</td><td>$0.05</td></tr>
+  </tbody>
+</table>
+<p>Cache writes cost 1.25× the input price for the 5-minute cache and 2× for the 1-hour cache. Fast mode (2×), US-only inference (1.1×) and web search ($10 per 1,000) are included. Older models keep their own prices. Source: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic pricing</a>.</p>
+
 <h2>What you get in the menu bar</h2>
 <ul>
-  <li>Stacked bars for <em>today</em> and <em>this week</em>, split by Opus, Sonnet and Haiku.</li>
+  <li>Stacked bars for <em>today</em> and <em>this week</em>, split by model version, such as Opus 5.6, Sonnet 5.6 and Haiku 5.5.</li>
   <li>API-equivalent USD next to each model.</li>
   <li>A token count in the menu bar title when no plan data is available.</li>
 </ul>

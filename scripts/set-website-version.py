@@ -41,6 +41,7 @@ for path in sorted(glob.glob(os.path.join(root, "website", "**", "*.html"), recu
     src = open(path, encoding="utf-8").read()
     out, _ = github.subn(lambda m: m.group(1) + "\n    " + badge, src, count=1)
     out = css.sub(f'href="/styles.css?v={version}"', out)
+    out = re.sub(r'("softwareVersion": ")[^"]*"', rf'\g<1>{version[1:]}"', out)
     if out != src:
         open(path, "w", encoding="utf-8").write(out)
         changed += 1

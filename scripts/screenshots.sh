@@ -26,6 +26,14 @@ mkdir -p website/assets
 .build/release/ClaudeStatus --screenshot settings         website/assets
 .build/release/ClaudeStatus --screenshot diagnostics      website/assets
 
+# Social preview image (1200×630), composed from the popup above
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+CHROME_PROFILE="$(mktemp -d)"
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+  --user-data-dir="$CHROME_PROFILE" --window-size=1200,630 \
+  --screenshot="$PWD/website/assets/og-image.png" "file://$PWD/scripts/og-image.html"
+rm -rf "$CHROME_PROFILE"
+
 echo
 echo "✓ Marketing screenshots:"
 ls -lh docs/screenshots/*.png | awk '{print "  ", $9, $5}'

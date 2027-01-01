@@ -715,7 +715,8 @@ from its output, cut a new GitHub release with the new DMG, push the
 cask change.
 
 **Also run `/usr/bin/python3 scripts/set-website-version.py`** — it
-stamps the top-bar release badge (next to the GitHub link) and the
+stamps the top-bar release badge (next to the GitHub link), the
+JSON-LD `softwareVersion` and the
 `styles.css?v=` cache-buster on every `website/*.html` page, reading
 the version from `Bundler.toml`. Static on purpose, same as
 marina-website: no GitHub API call from visitors' browsers.
@@ -780,11 +781,11 @@ the .icns app icon are independent — changing one doesn't affect the other.
   specific entry and move the family fallback to its price. A new
   *family* name needs a new fallback entry too, or it shows as $0.
 
-- **Demo data uses 4.x model ids.** `DemoData.swift` still lists Opus
-  4.7 / Sonnet 4.6 / Haiku 4.5, which are now priced at $5 / $3 / $1
-  input. If you regenerate the screenshots, the cost figures will be lower
-  than in the current PNGs. Consider moving the demo to the 5.5 ids at
-  the same time.
+- **Demo data follows the current models.** `DemoData.swift` lists Opus
+  5.6 / Sonnet 5.6 / Haiku 5.5. When a new version ships, update the ids,
+  run `scripts/screenshots.sh` (it also renders `og-image.png` from
+  `scripts/og-image.html`), and update the price table in
+  `website/claude-code-cost-tracking/index.html`.
 
 - **Settings panel.** Refresh interval, what the menu bar title shows
   (extra-usage vs. today's tokens vs. weekly), color of the icon.
