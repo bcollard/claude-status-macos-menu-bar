@@ -1,7 +1,7 @@
 import Foundation
 
 /// Per-million-token prices in USD, from
-/// https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-11-06).
+/// https://platform.claude.com/docs/en/about-claude/pricing (checked 2027-01-01).
 /// This table is a maintenance hot spot — update it when Anthropic ships a
 /// model or changes a price.
 ///
@@ -40,7 +40,7 @@ struct TurnUsage: Sendable {
     var cacheWrite5m = 0
     var cacheWrite1h = 0
     var webSearchRequests = 0
-    /// `usage.speed == "fast"` — fast mode bills 2× on Opus 5.5 / 5 / 4.8.
+    /// `usage.speed == "fast"` — fast mode bills 2× on every model that offers it.
     var fast = false
     /// `usage.inference_geo == "us"` — US-only data residency bills 1.1×.
     var usOnlyInference = false
@@ -62,14 +62,17 @@ enum Pricing {
     /// unknown future version is priced like the current one, not as $0.
     private static let table: [(match: String, p: ModelPricing)] = [
         // Fable / Mythos (same prices)
+        ("fable-5-2",  .standard(input: 8, output: 40, cacheRead: 0.20)),
+        ("mythos-5-2", .standard(input: 8, output: 40, cacheRead: 0.20)),
         ("fable-5-1",  .standard(input: 10, output: 50, cacheRead: 0.25)),
         ("mythos-5-1", .standard(input: 10, output: 50, cacheRead: 0.25)),
         ("fable-5",    .standard(input: 10, output: 50, cacheRead: 1.00)),
         ("mythos-5",   .standard(input: 10, output: 50, cacheRead: 1.00)),
-        ("fable",      .standard(input: 10, output: 50, cacheRead: 0.25)),
-        ("mythos",     .standard(input: 10, output: 50, cacheRead: 0.25)),
+        ("fable",      .standard(input: 8, output: 40, cacheRead: 0.20)),
+        ("mythos",     .standard(input: 8, output: 40, cacheRead: 0.20)),
 
         // Opus
+        ("opus-5-6",   .standard(input: 4, output: 20, cacheRead: 0.20)),
         ("opus-5-5",   .standard(input: 4, output: 20, cacheRead: 0.20)),
         ("opus-5",     .standard(input: 5, output: 25, cacheRead: 0.50)),
         ("opus-4-8",   .standard(input: 5, output: 25, cacheRead: 0.50)),
@@ -80,6 +83,7 @@ enum Pricing {
         ("opus",       .standard(input: 4, output: 20, cacheRead: 0.20)),
 
         // Sonnet
+        ("sonnet-5-6", .standard(input: 2, output: 10, cacheRead: 0.10)),
         ("sonnet-5-5", .standard(input: 2, output: 10, cacheRead: 0.10)),
         ("sonnet-5",   .standard(input: 2, output: 10, cacheRead: 0.20)),
         ("sonnet-4",   .standard(input: 3, output: 15, cacheRead: 0.30)),    // Sonnet 4 / 4.5 / 4.6

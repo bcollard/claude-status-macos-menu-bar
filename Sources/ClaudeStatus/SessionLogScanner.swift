@@ -53,7 +53,11 @@ enum SessionLogScanner {
         .appendingPathComponent(".claude/projects", isDirectory: true)
 
     /// Aggregate token usage for assistant turns whose timestamp falls in [since, now].
-    static func scan(since: Date) throws -> UsageWindow {
+    ///
+    /// Claude Code writes one line per content block of a response (text,
+    /// each tool call, ...) and repeats the same `usage` on every line, so
+    /// each response is counted once, keyed by message id + request id.
+    static func scan(since: Date, in root: URL = projectsURL) throws -> UsageWindow {
         var window = UsageWindow()
         let fm = FileManager.default
         let isoFractional = ISO8601DateFormatter()
@@ -61,12 +65,14 @@ enum SessionLogScanner {
         let iso = ISO8601DateFormatter()
 
         guard let enumerator = fm.enumerator(
-            at: projectsURL,
+            at: root,
             includingPropertiesForKeys: [.isRegularFileKey, .contentModificationDateKey],
             options: [.skipsHiddenFiles]
         ) else { return window }
 
         var sessionIds: Set<String> = []
+        // Shared across files: resumed or forked sessions can copy lines.
+        var seenResponses: Set<String> = []
 
         for case let url as URL in enumerator {
             guard url.pathExtension == "jsonl" else { continue }
@@ -89,7 +95,8 @@ enum SessionLogScanner {
                     process(
                         lineData: lineData, since: since,
                         iso: iso, isoFractional: isoFractional,
-                        window: &window, sessionIds: &sessionIds
+                        window: &window, sessionIds: &sessionIds,
+                        seenResponses: &seenResponses
                     )
                 }
             }
@@ -97,7 +104,8 @@ enum SessionLogScanner {
                 process(
                     lineData: buffer, since: since,
                     iso: iso, isoFractional: isoFractional,
-                    window: &window, sessionIds: &sessionIds
+                    window: &window, sessionIds: &sessionIds,
+                    seenResponses: &seenResponses
                 )
             }
         }
@@ -112,7 +120,8 @@ enum SessionLogScanner {
         iso: ISO8601DateFormatter,
         isoFractional: ISO8601DateFormatter,
         window: inout UsageWindow,
-        sessionIds: inout Set<String>
+        sessionIds: inout Set<String>,
+        seenResponses: inout Set<String>
     ) {
         guard !lineData.isEmpty else { return }
         guard let obj = try? JSONSerialization.jsonObject(with: lineData) as? [String: Any] else { return }
@@ -136,6 +145,12 @@ enum SessionLogScanner {
         guard let usage else { return }
         let model = modelName ?? "unknown"
         if model == "<synthetic>" { return }
+
+        // Lines without a message id can't be matched up, so they all count.
+        if let id = (obj["message"] as? [String: Any])?["id"] as? String {
+            let key = "\(id)|\(obj["requestId"] as? String ?? "")"
+            guard seenResponses.insert(key).inserted else { return }
+        }
 
         let turn = turnUsage(from: usage)
         var mu = window.byModel[model] ?? ModelUsage(model: model)

@@ -136,6 +136,12 @@ top-level or nested under `message`:
 filters by `timestamp >= since` (falls back to file mtime), drops
 `model == "<synthetic>"`, and aggregates per-model totals.
 
+**One response spans several lines.** Claude Code writes one line per
+content block and repeats the same `usage` on each, so the scanner counts
+each `message.id` + `requestId` once, across all files. Summing every line
+gives totals about 2× too high (measured 2027-01; Claude Code fixed the
+same bug in its own `/usage` Stats in 2.1.354).
+
 Cost is computed **per turn**, not from the aggregates
 (`SessionLogScanner.turnUsage(from:)` → `Pricing.cost(_:model:)`, summed
 into `ModelUsage.costUSD`), because some pricing rules apply per request.
@@ -581,7 +587,7 @@ cached model reference in Claude Code's bundled `claude-api` skill: that
 reference had the wrong Sonnet 5.5 cache-read price and no Haiku 5.5
 tier. Prices differ **within** a family (Opus 4.1 $15, Opus 4.5–5 $5,
 Opus 5.5 $4), and cache-read multipliers differ per model (0.1×, 0.05×
-on Opus/Sonnet 5.5, 0.025× on Fable/Mythos 5.1). On plan-based accounts
+on Opus/Sonnet 5.5 and 5.6, 0.025× on Fable/Mythos 5.1 and 5.2). On plan-based accounts
 the cost figure is **API-equivalent**, not what you pay.
 
 A model id that matches no entry costs **$0**, so every family has a bare
@@ -739,8 +745,9 @@ Edit the `table` in `Pricing.swift`. Each entry is `(matchSubstring,
 tokens. `.standard` derives the cache-write prices: 5m = 1.25× input,
 1h = 2× input. The matcher uses a case-insensitive `contains` on the
 model id, and the first match wins. Put specific versions before the
-ids they are a prefix of: `opus-5-5` before `opus-5`, `fable-5-1`
-before `fable-5`.
+ids they are a prefix of: `opus-5-6` before `opus-5`, `fable-5-2`
+before `fable-5`. A new point release with no entry of its own is priced
+like the `x-5` entry, not like the family fallback.
 
 `longPrompt: (threshold, multiplier)` covers prompt-size tiers. Today
 only Haiku 5.5 has one: over 100K prompt tokens (input + cache read +
