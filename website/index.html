@@ -18,8 +18,8 @@
   <meta name="description" content="Free macOS menu bar app for Claude Code on Pro, Max, Team and Enterprise: 5-hour and weekly limits, Enterprise Extra Usage spend in USD, per-model cost.">
   <link rel="canonical" href="https://claudestatus.runlocal.dev/">
 
-  <meta name="theme-color" content="#d97757" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a1613" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#b9d0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1229" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
 
   <meta name="application-name" content="Claude Status">
@@ -59,7 +59,7 @@
   <link rel="apple-touch-icon" href="/assets/favicon.svg">
   <link rel="mask-icon" href="/assets/favicon.svg" color="#d97757">
 
-  <link rel="stylesheet" href="/styles.css?v=v0.2.6">
+  <link rel="stylesheet" href="/styles.css?v=v0.2.6-desktop">
 
   <!-- Structured data (helps Google + some chat apps surface metadata) -->
   <script type="application/ld+json">
@@ -96,201 +96,176 @@
       GitHub →
     </a>
     <a href="https://github.com/bcollard/claude-status-macos-menu-bar/releases/tag/v0.2.6" class="nav-version" target="_blank" rel="noopener" title="Latest release">v0.2.6</a>
+    <button class="status-item" id="statusItem" type="button" aria-expanded="true" aria-controls="dropdown" title="Show or hide the dropdown">
+      <svg class="asterisk" viewBox="0 0 64 64" aria-hidden="true"><path stroke="currentColor" stroke-width="8" stroke-linecap="round" d="M32 8v48M8 32h48M15 15l34 34M49 15 15 49"/></svg>
+      <span data-live>69% • $104</span>
+    </button>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
       <span class="sun">☀</span>
       <span class="moon">☾</span>
     </button>
+    <span class="clock" id="clock" aria-hidden="true"></span>
   </div>
 </nav>
 
-<header class="hero" id="top">
-  <div class="hero-bg" aria-hidden="true"></div>
-
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <div class="eyebrow">
-        <span class="dot"></span> Native macOS · Free · Open source
-      </div>
-      <h1>
-        Claude Code usage,<br>
-        <span class="grad">in your menu bar.</span>
-      </h1>
-      <p class="lede">
-        5-hour and weekly limits on Pro and Max. Monthly <strong>Extra Usage spend in USD</strong> on Enterprise. Per-model cost on every plan, with current Opus&nbsp;5.6 and Sonnet&nbsp;5.6 pricing, from your existing Claude Code login.
-      </p>
-      <div class="cta">
-        <a href="#install" class="btn btn-primary">Install with Homebrew</a>
-        <a href="https://github.com/bcollard/claude-status-macos-menu-bar" class="btn btn-ghost" target="_blank" rel="noopener">
-          Star on GitHub
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path fill="currentColor" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/>
-          </svg>
-        </a>
-      </div>
-      <ul class="hero-bullets">
-        <li>Reads from your existing macOS Keychain — no new login.</li>
-        <li>Local logs + opt-in API call. Your data stays on your Mac.</li>
-        <li>Works on Enterprise: tracks Extra Usage against your org's monthly cap. Pro, Max and Team too.</li>
-      </ul>
+<header class="hero desktop" id="top">
+  <div class="hero-copy">
+    <h1>Claude Code usage, in your menu bar.</h1>
+    <p class="lede">
+      5-hour and weekly limits on Pro and Max. Monthly <strong>Extra Usage spend in USD</strong> on Enterprise. Per-model cost on every plan, with current Opus&nbsp;5.6 and Sonnet&nbsp;5.6 pricing, from your existing Claude Code login.
+    </p>
+    <div class="cta">
+      <a href="#install" class="btn btn-primary">Install with Homebrew</a>
+      <a href="https://github.com/bcollard/claude-status-macos-menu-bar" class="btn btn-ghost" target="_blank" rel="noopener">View on GitHub</a>
     </div>
+    <p class="hero-note">Native macOS app, free and open source. No new login, and your session logs stay on your Mac.</p>
+  </div>
 
-    <div class="hero-visual">
-      <div class="macbar" role="presentation">
-        <span class="macbar-spacer"></span>
-        <span class="macbar-app">
-          <span class="macbar-asterisk">✱</span>
-          <span class="macbar-text" id="liveText">69% • $103.51</span>
-        </span>
-        <span class="macbar-clock">Thu&nbsp;14:45</span>
-      </div>
-
-      <div class="popup-stack" id="popupStack">
-        <a class="zoomable" href="assets/popup-enterprise-light.png" title="Open full screen"><picture>
-          <source srcset="assets/popup-enterprise-dark.png" media="(prefers-color-scheme: dark)">
-          <img class="popup popup-active" id="popupEnt" src="assets/popup-enterprise-light.png"
-               alt="Claude Status popup showing Enterprise plan with Extra Usage 69% and per-model breakdown">
-        </picture></a>
-        <a class="zoomable" href="assets/popup-pro-light.png" title="Open full screen"><picture>
-          <source srcset="assets/popup-pro-dark.png" media="(prefers-color-scheme: dark)">
-          <img class="popup" id="popupPro" src="assets/popup-pro-light.png"
-               alt="Claude Status popup showing Pro plan with 5-hour and weekly utilization">
-        </picture></a>
-      </div>
-
-      <div class="plan-switch" role="tablist" aria-label="Switch shown plan">
-        <button class="active" data-plan="enterprise" aria-selected="true">Enterprise</button>
-        <button data-plan="pro">Pro</button>
-      </div>
+  <div class="dropdown" id="dropdown">
+    <div class="strip" aria-hidden="true"><svg class="asterisk" viewBox="0 0 64 64" aria-hidden="true"><path stroke="currentColor" stroke-width="8" stroke-linecap="round" d="M32 8v48M8 32h48M15 15l34 34M49 15 15 49"/></svg><span data-live>69% • $104</span></div>
+    <div class="popup-stack">
+      <a class="zoomable on" data-plan="enterprise" href="assets/popup-enterprise-light.png" title="Open full screen"><picture>
+            <source srcset="assets/popup-enterprise-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/popup-enterprise-light.png" alt="Claude Status dropdown on an Enterprise plan: Extra Usage at 69% of the monthly cap and a per-model breakdown" width="420" height="625">
+          </picture></a>
+      <a class="zoomable" data-plan="pro" href="assets/popup-pro-light.png" title="Open full screen"><picture>
+            <source srcset="assets/popup-pro-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/popup-pro-light.png" alt="Claude Status dropdown on a Pro plan: 5-hour and weekly utilization with reset times" width="420" height="625">
+          </picture></a>
+    </div>
+    <div class="plan-switch" role="group" aria-label="Plan shown in the dropdown">
+      <button type="button" data-plan="enterprise" aria-pressed="true">Enterprise</button>
+      <button type="button" data-plan="pro" aria-pressed="false">Pro</button>
     </div>
   </div>
 </header>
 
 <section class="section" id="features">
   <div class="container">
-    <p class="kicker">Features</p>
     <h2>What it shows</h2>
-    <p class="section-lede">
-      Claude Code logs everything locally; Anthropic exposes per-plan usage via an OAuth endpoint. Claude Status stitches both together in a tiny native menu bar item.
-    </p>
+    <p class="section-lede">Claude Code logs every turn locally, and Anthropic reports plan usage through an OAuth endpoint. Claude Status puts both in one menu bar item.</p>
 
-    <div class="feature-grid">
-      <article class="card">
-        <span class="card-num">01</span>
-        <h3>Reuses your Claude Code login</h3>
-        <p>Reads the OAuth token from the <code>Claude Code-credentials</code> Keychain entry. No new accounts, no API keys, no setup forms.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">02</span>
-        <h3>Plan-aware, Enterprise included</h3>
-        <p>Enterprise: monthly <a href="/claude-code-enterprise-extra-usage/">Extra Usage</a> spend in USD against your cap. Pro &amp; Max: five-hour and weekly buckets. Same numbers as <em>claude.ai/settings/usage</em>.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">03</span>
-        <h3>Per-model breakdown</h3>
-        <p>Stacked-bar charts split usage by model version across <em>today</em> and <em>this week</em>, with API-equivalent USD next to each. <a href="/claude-code-cost-tracking/#prices">Current list prices</a>, including Opus&nbsp;5.6 and Sonnet&nbsp;5.6.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">04</span>
-        <h3>Local-first</h3>
-        <p>Token counts come from <code>~/.claude/projects/*.jsonl</code>. The Anthropic API call is opt-in and configurable; pick a refresh rate from 1&nbsp;min to manual.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">05</span>
-        <h3>Native &amp; tiny</h3>
-        <p>Swift + SwiftUI MenuBarExtra. Around 1.5k lines. No Electron, no background daemons, no JavaScript runtime.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">06</span>
-        <h3>Open source</h3>
-        <p>Auditable end-to-end. Distributed via a Homebrew cask, signed with an Apple Developer ID and notarized by Apple.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">07</span>
-        <h3>Keychain diagnostics</h3>
-        <p>Lists every <code>Claude Code-credentials</code> entry it found, which one it's using, and the exact command to remove the rest. Read-only, no tokens shown.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">08</span>
-        <h3>No more repeated password prompts</h3>
-        <p>Claude Code resets Keychain access on every token refresh, so macOS re-prompts every few hours. Turn on Keychain automation once and it fixes itself for good.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt" id="screenshots">
-  <div class="container">
-    <p class="kicker">Screenshots</p>
-    <h2>The dropdown and settings</h2>
-    <p class="section-lede">
-      The dropdown adapts to the data your plan exposes. Enterprise users see live <strong>$ spend</strong> against their monthly cap. Pro and Max users see their <strong>5-hour</strong> and <strong>weekly</strong> utilization. Click a screenshot to open it full screen.
-    </p>
-
-    <div class="gallery">
-      <figure>
-        <a class="zoomable" href="assets/popup-enterprise-light.png" title="Open full screen"><picture>
-          <source srcset="assets/popup-enterprise-dark.png" media="(prefers-color-scheme: dark)">
-          <img src="assets/popup-enterprise-light.png" alt="Enterprise dropdown" loading="lazy">
-        </picture></a>
-        <figcaption><strong>Enterprise.</strong> Watch <em>Extra Usage</em> tick up live against your monthly cap.</figcaption>
-      </figure>
-      <figure>
-        <a class="zoomable" href="assets/popup-pro-light.png" title="Open full screen"><picture>
-          <source srcset="assets/popup-pro-dark.png" media="(prefers-color-scheme: dark)">
-          <img src="assets/popup-pro-light.png" alt="Pro dropdown" loading="lazy">
-        </picture></a>
-        <figcaption><strong>Pro &amp; Max.</strong> Five-hour and weekly utilization with reset timers.</figcaption>
-      </figure>
-      <figure class="figure-wide">
-        <a class="zoomable" href="assets/settings-light.png" title="Open full screen"><picture>
-          <source srcset="assets/settings-dark.png" media="(prefers-color-scheme: dark)">
-          <img src="assets/settings-light.png" alt="Settings window" loading="lazy">
-        </picture></a>
-        <figcaption><strong>Options.</strong> Pick how often the API gets polled, or turn it off entirely — and keep Keychain access working automatically.</figcaption>
-      </figure>
-      <figure class="figure-wide">
-        <a class="zoomable" href="assets/diagnostics-light.png" title="Open full screen"><picture>
-          <source srcset="assets/diagnostics-dark.png" media="(prefers-color-scheme: dark)">
-          <img src="assets/diagnostics-light.png" alt="Diagnostics tab showing App Integrity status and Keychain credential entries" loading="lazy">
-        </picture></a>
-        <figcaption><strong>Diagnostics.</strong> Confirms the app is genuinely signed and notarized, shows Keychain automation status, and every credential entry considered — which one it picked, and why the others lost.</figcaption>
-      </figure>
+    <div class="window settings" id="screenshots">
+      <div class="sidebar">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tabs" role="tablist" aria-label="Features" aria-orientation="vertical">
+          <button type="button" role="tab" id="tab-plan" aria-controls="pane-plan" aria-selected="true"><svg class="ico" style="--c:#e8622c" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12a6 6 0 1 1 11 0M8 10l2.5-3.5"/></svg>Plan limits</button>
+          <button type="button" role="tab" id="tab-models" aria-controls="pane-models" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#0a6cf0" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>Cost per model</button>
+          <button type="button" role="tab" id="tab-login" aria-controls="pane-login" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#8a5a2b" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="11" r="2.7"/><path d="M7 9l6-6M10.5 5.5l2 2"/></svg>Existing login</button>
+          <button type="button" role="tab" id="tab-prompts" aria-controls="pane-prompts" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#5b5f6d" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>Keychain prompts</button>
+          <button type="button" role="tab" id="tab-diagnostics" aria-controls="pane-diagnostics" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#c2334d" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l2-5 3 9 2-4h3"/></svg>Diagnostics</button>
+          <button type="button" role="tab" id="tab-local" aria-controls="pane-local" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#1f7f9c" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5v-9h4l1.5 2H14v7z"/></svg>Local logs</button>
+          <button type="button" role="tab" id="tab-native" aria-controls="pane-native" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#3b3f4c" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 4V1.5M9.5 4V1.5M6.5 14.500V12M9.5 14.500V12M4 6.500H1.500M4 9.500H1.500M14.500 6.500H12M14.500 9.500H12"/></svg>Native app</button>
+          <button type="button" role="tab" id="tab-source" aria-controls="pane-source" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#2c8a4b" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4 1.500 8 5 12M11 4l3.500 4L11 12M9 3 7 13"/></svg>Open source</button>
+        </div>
+      </div>
+      <div class="panes">
+        <article class="pane on" id="pane-plan" role="tabpanel" aria-labelledby="tab-plan">
+          <h3>Plan-aware, Enterprise included</h3>
+          <p>Enterprise: monthly <a href="/claude-code-enterprise-extra-usage/">Extra Usage</a> spend in USD against your cap. Pro and Max: <a href="/claude-code-usage-limits/">five-hour and weekly limits</a> with reset timers. Same numbers as <em>claude.ai/settings/usage</em>.</p>
+          <ul class="group"><li><span>Enterprise · Extra usage</span><span>$103.51 of $150.00 · 69%</span><div class="meter" style="--v:69%;--m:var(--m-orange)"><i></i></div></li><li><span>Pro · 5-hour</span><span>13% · resets in 4h</span><div class="meter" style="--v:13%;--m:var(--m-green)"><i></i></div></li><li><span>Pro · Weekly</span><span>47% · resets in 3 days</span><div class="meter" style="--v:47%;--m:var(--m-green)"><i></i></div></li></ul>
+        </article>
+        <article class="pane" id="pane-models" role="tabpanel" aria-labelledby="tab-models">
+          <h3>Per-model breakdown</h3>
+          <p>Stacked bars split usage by model version across <em>today</em> and <em>this week</em>, with API-equivalent USD next to each. <a href="/claude-code-cost-tracking/#prices">Current list prices</a>, including Opus&nbsp;5.6 and Sonnet&nbsp;5.6.</p>
+          <div class="stack" aria-hidden="true"><i style="--v:40.1;--m:var(--m-orange)"></i><i style="--v:12;--m:var(--m-blue)"></i><i style="--v:1.5;--m:var(--m-green)"></i></div>
+          <ul class="group"><li><span><i class="dot" style="--m:var(--m-orange)"></i>Opus 5.6</span><span>40.1M tokens · $75.22</span></li><li><span><i class="dot" style="--m:var(--m-blue)"></i>Sonnet 5.6</span><span>12.0M tokens · $5.55</span></li><li><span><i class="dot" style="--m:var(--m-green)"></i>Haiku 5.5</span><span>1.5M tokens · $0.087</span></li></ul>
+        </article>
+        <article class="pane" id="pane-login" role="tabpanel" aria-labelledby="tab-login">
+          <h3>Reuses your Claude Code login</h3>
+          <p>Reads the OAuth token from the <code>Claude Code-credentials</code> Keychain entry. No new accounts, no API keys, no setup forms.</p>
+          <ul class="group"><li><span>Keychain entry</span><span>Claude Code-credentials</span></li><li><span>Account</span><span>casey@acme.io</span></li><li><span>Plan</span><span>Enterprise</span></li><li><span>Token</span><span>valid</span></li></ul>
+        </article>
+        <article class="pane" id="pane-prompts" role="tabpanel" aria-labelledby="tab-prompts">
+          <h3>No more repeated password prompts</h3>
+          <p>Claude Code resets Keychain access on every token refresh, so macOS <a href="/claude-code-keychain-password-prompt/">re-prompts every few hours</a>. Turn on Keychain automation, enter your password once, and the app restores its own access.</p>
+          <a class="zoomable shot" style="--y:68%" href="assets/settings-light.png" title="Open full screen"><picture>
+            <source srcset="assets/settings-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/settings-light.png" alt="General settings: launch at login, refresh interval and Keychain automation" loading="lazy">
+          </picture></a>
+        </article>
+        <article class="pane" id="pane-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics">
+          <h3>Keychain diagnostics</h3>
+          <p>Lists every <code>Claude Code-credentials</code> entry it found, which one it uses, and the exact command to remove the rest. Also confirms the app is signed and notarized. Read-only, no tokens shown.</p>
+          <a class="zoomable shot" style="--y:72%" href="assets/diagnostics-light.png" title="Open full screen"><picture>
+            <source srcset="assets/diagnostics-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/diagnostics-light.png" alt="Diagnostics tab: app integrity, Keychain automation status and every credential entry" loading="lazy">
+          </picture></a>
+        </article>
+        <article class="pane" id="pane-local" role="tabpanel" aria-labelledby="tab-local">
+          <h3>Local-first</h3>
+          <p>Token counts come from <code>~/.claude/projects/**/*.jsonl</code>. The Anthropic API call is configurable: every 2&nbsp;minutes to every hour, or manual only.</p>
+          <pre class="sample"><code>{ "model": "claude-opus-5-6",
+  <b>"usage"</b>: {
+    "input_tokens": 3,
+    "output_tokens": 412,
+    "cache_creation_input_tokens": 6316,
+    "cache_read_input_tokens": 11164
+  } }</code></pre>
+        </article>
+        <article class="pane" id="pane-native" role="tabpanel" aria-labelledby="tab-native">
+          <h3>Native and small</h3>
+          <p>Swift and a SwiftUI <code>MenuBarExtra</code>. No Electron, no background daemons, no JavaScript runtime.</p>
+          <ul class="group"><li><span>Code</span><span>Around 2.7k lines of Swift</span></li><li><span>System</span><span>macOS 14 Sonoma or later</span></li><li><span>Processor</span><span>Apple Silicon</span></li><li><span>Launch at login</span><span>Built in</span></li></ul>
+        </article>
+        <article class="pane" id="pane-source" role="tabpanel" aria-labelledby="tab-source">
+          <h3>Open source, signed and notarized</h3>
+          <p>Read the whole thing <a href="https://github.com/bcollard/claude-status-macos-menu-bar" target="_blank" rel="noopener">on GitHub</a>. Releases ship as a Homebrew cask or a DMG.</p>
+          <ul class="group"><li><span>Signature</span><span>Apple Developer ID</span></li><li><span>Notarization</span><span>Apple</span></li><li><span>Distribution</span><span>Homebrew cask, GitHub Releases</span></li><li><span>Price</span><span>Free</span></li></ul>
+        </article>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section" id="how">
   <div class="container">
-    <p class="kicker">How it works</p>
     <h2>Where the data comes from</h2>
-
-    <ol class="steps">
-      <li>
-        <span class="step-num">1</span>
+    <div class="sources">
+      <div>
         <h3>Keychain</h3>
-        <p>Reads the OAuth blob Claude Code wrote to <code>svce="Claude Code-credentials"</code>. Picks the freshest entry by <code>expiresAt</code> so a stale older login never wins.</p>
-      </li>
-      <li>
-        <span class="step-num">2</span>
+        <p class="where">Claude Code-credentials</p>
+        <p>The OAuth blob Claude Code wrote at login. The entry with the latest <code>expiresAt</code> wins, so a stale older login is never used.</p>
+      </div>
+      <div>
         <h3>Local logs</h3>
-        <p>Streams <code>~/.claude/projects/**/*.jsonl</code> line by line, filters by timestamp window, counts each response once, aggregates <em>input</em> / <em>output</em> / <em>cache-read</em> / <em>cache-write</em> per model.</p>
-      </li>
-      <li>
-        <span class="step-num">3</span>
+        <p class="where">~/.claude/projects/**/*.jsonl</p>
+        <p>Read line by line and filtered by time window. Each response counts once, then <em>input</em>, <em>output</em>, <em>cache-read</em> and <em>cache-write</em> tokens add up per model.</p>
+      </div>
+      <div>
         <h3>OAuth usage API</h3>
-        <p><code>GET api.anthropic.com/api/oauth/usage</code> with the Bearer token. Honors <code>Retry-After</code> on 429s, keeps the last good value on the screen during backoff.</p>
-      </li>
-    </ol>
+        <p class="where">GET api.anthropic.com/api/oauth/usage</p>
+        <p>Called with your existing token. Honors <code>Retry-After</code> on 429s and keeps the last good value on screen in the meantime.</p>
+      </div>
+    </div>
+    <svg class="merge" viewBox="0 0 600 72" preserveAspectRatio="none" aria-hidden="true"><path d="M90 0C90 50 300 20 300 72M300 0v72M510 0C510 50 300 20 300 72"/></svg>
+    <div class="result"><svg class="asterisk" viewBox="0 0 64 64" aria-hidden="true"><path stroke="currentColor" stroke-width="8" stroke-linecap="round" d="M32 8v48M8 32h48M15 15l34 34M49 15 15 49"/></svg><span>69% • $104</span></div>
   </div>
 </section>
 
-<section class="section section-alt" id="install">
-  <div class="container">
-    <p class="kicker">Install</p>
-    <h2>Install with Homebrew</h2>
+<section class="section" id="privacy">
+  <div class="container split">
+    <header>
+      <h2>What leaves your Mac</h2>
+      <p>One HTTPS request, to Anthropic.</p>
+    </header>
+    <dl class="facts">
+      <div><dt>No analytics, no telemetry</dt><dd>No third-party SDKs. The binary makes one HTTPS call: <code>api.anthropic.com/api/oauth/usage</code>, the same endpoint Claude Code calls.</dd></div>
+      <div><dt>Local logs stay local</dt><dd>Session JSONL files are read in-process. We extract token counts; we never read the conversation content beyond <code>"usage": {…}</code> blocks.</dd></div>
+      <div><dt>Keychain access is explicit</dt><dd>macOS prompts you on first launch to allow access to <code>Claude Code-credentials</code>. You can revoke it anytime via <em>Keychain Access</em>.</dd></div>
+      <div><dt>The API call can be turned off</dt><dd>In <em>Options → Refresh</em>, pick <em>Manual only</em> to disable auto-polling entirely. The local-log charts still work.</dd></div>
+      <div><dt>Source on GitHub</dt><dd>Around 2.7k lines of Swift. Read it, audit it, fork it.</dd></div>
+      <div><dt>Verifiable, not just claimed</dt><dd><em>Diagnostics → App Integrity</em> confirms your copy is genuinely signed and notarized — checkable on any Mac, offline, using only Apple's public root certificates, none of the developer's own credentials.</dd></div>
+    </dl>
+  </div>
+</section>
 
+<section class="section desktop" id="install">
+  <div class="container">
+    <h2>Install with Homebrew</h2>
     <div class="install-grid">
       <div class="install-cmd">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
         <pre><code><span class="prompt">$</span> brew tap bcollard/claude-status
 <span class="prompt">$</span> brew trust --tap bcollard/claude-status
 <span class="prompt">$</span> brew install --cask claude-status</code></pre>
@@ -299,7 +274,7 @@ brew trust --tap bcollard/claude-status
 brew install --cask claude-status" aria-label="Copy install command">Copy</button>
       </div>
 
-      <aside class="install-notes">
+      <aside class="sticky">
         <p><strong>Or download</strong> the <code>.dmg</code> from <a href="https://github.com/bcollard/claude-status-macos-menu-bar/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
         <ul>
           <li>Requires macOS 14 Sonoma or later.</li>
@@ -313,45 +288,12 @@ brew install --cask claude-status" aria-label="Copy install command">Copy</butto
   </div>
 </section>
 
-<section class="section" id="privacy">
-  <div class="container">
-    <p class="kicker">Privacy</p>
-    <h2>What leaves your Mac</h2>
-
-    <div class="privacy-grid">
-      <div class="priv-card">
-        <span class="check">✓</span>
-        <p><strong>No analytics, no telemetry.</strong> No third-party SDKs. The binary makes one HTTPS call: <code>api.anthropic.com/api/oauth/usage</code>, the same endpoint Claude Code calls.</p>
-      </div>
-      <div class="priv-card">
-        <span class="check">✓</span>
-        <p><strong>Local logs stay local.</strong> Session JSONL files are read in-process. We extract token counts; we never read the conversation content beyond <code>"usage": {…}</code> blocks.</p>
-      </div>
-      <div class="priv-card">
-        <span class="check">✓</span>
-        <p><strong>Keychain access is explicit.</strong> macOS prompts you on first launch to allow access to <code>Claude Code-credentials</code>. You can revoke it anytime via <em>Keychain Access</em>.</p>
-      </div>
-      <div class="priv-card">
-        <span class="check">✓</span>
-        <p><strong>API is opt-out.</strong> In <em>Options → Refresh</em>, pick <em>Manual only</em> to disable auto-polling entirely. The local-log charts still work.</p>
-      </div>
-      <div class="priv-card">
-        <span class="check">✓</span>
-        <p><strong>Source on GitHub.</strong> ~1.5k lines of Swift. Read it, audit it, fork it.</p>
-      </div>
-      <div class="priv-card">
-        <span class="check">✓</span>
-        <p><strong>Verifiable, not just claimed.</strong> <em>Diagnostics → App Integrity</em> confirms your copy is genuinely signed and notarized — checkable on any Mac, offline, using only Apple's public root certificates, none of the developer's own credentials.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt" id="faq">
-  <div class="container">
-    <p class="kicker">FAQ</p>
-    <h2>Common questions</h2>
-
+<section class="section" id="faq">
+  <div class="container split">
+    <header>
+      <h2>Common questions</h2>
+      <p>Something else? <a href="https://github.com/bcollard/claude-status-macos-menu-bar/issues" target="_blank" rel="noopener">Open an issue</a>.</p>
+    </header>
     <div class="faq-list">
       <details>
         <summary><span>Will it work on my plan?</span></summary>
@@ -414,7 +356,7 @@ brew install --cask claude-status" aria-label="Copy install command">Copy</butto
     <div>
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="22" height="22"><use href="assets/asterisk.svg#root"/></svg>
+          <img src="/assets/asterisk.svg" width="22" height="22" alt="">
         </span>
         <strong>Claude Status</strong>
       </div>
@@ -450,74 +392,89 @@ brew install --cask claude-status" aria-label="Copy install command">Copy</butto
 </footer>
 
 <script>
-  // Theme toggle (auto/light/dark cycle)
+  // Theme toggle. Starts from the system setting; choosing the system's own value goes back to following it.
   (function() {
     const root = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const stored = localStorage.getItem('cs-theme');
-    if (stored) root.setAttribute('data-theme', stored);
-
-    btn.addEventListener('click', () => {
-      const cur = root.getAttribute('data-theme') || 'auto';
-      const next = cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto';
-      root.setAttribute('data-theme', next);
-      if (next === 'auto') localStorage.removeItem('cs-theme');
-      else localStorage.setItem('cs-theme', next);
-      swapPopupSrc();
-    });
-
-    // Match popup img src to current effective theme so the data-theme
-    // override beats the <picture> media query.
-    function effectiveScheme() {
-      const t = root.getAttribute('data-theme') || 'auto';
-      if (t !== 'auto') return t;
-      return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    function swapPopupSrc() {
-      const s = effectiveScheme();
-      document.querySelectorAll('img[data-light]').forEach(img => {
-        img.src = s === 'dark' ? img.dataset.dark : img.dataset.light;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const sources = document.querySelectorAll('picture source[media]');
+    let theme = 'auto';
+    try { theme = localStorage.getItem('cs-theme') || 'auto'; } catch (e) {}
+    function apply() {
+      root.setAttribute('data-theme', theme);
+      // <picture> only knows the system setting, so override its media query too
+      sources.forEach(s => {
+        s.media = theme === 'auto' ? '(prefers-color-scheme: dark)' : theme === 'dark' ? 'all' : 'not all';
       });
-      // For plain <img> already inside <picture>, browser handles via source.
-      // Plan switch images use data-light/data-dark attributes below.
     }
-
-    matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', swapPopupSrc);
-    swapPopupSrc();
-  })();
-
-  // Plan switch in the hero (Enterprise / Pro)
-  (function() {
-    const stack = document.getElementById('popupStack');
-    if (!stack) return;
-    const ent = document.getElementById('popupEnt');
-    const pro = document.getElementById('popupPro');
-    const live = document.getElementById('liveText');
-    document.querySelectorAll('.plan-switch button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const plan = btn.dataset.plan;
-        document.querySelectorAll('.plan-switch button').forEach(b => {
-          b.classList.toggle('active', b === btn);
-          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-        });
-        ent.classList.toggle('popup-active', plan === 'enterprise');
-        pro.classList.toggle('popup-active', plan === 'pro');
-        live.textContent = plan === 'enterprise' ? '69% • $103.51' : '5h 13% • wk 47%';
-      });
+    apply();
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const system = mq.matches ? 'dark' : 'light';
+      const next = (theme === 'auto' ? system : theme) === 'dark' ? 'light' : 'dark';
+      theme = next === system ? 'auto' : next;
+      try {
+        if (theme === 'auto') localStorage.removeItem('cs-theme');
+        else localStorage.setItem('cs-theme', theme);
+      } catch (e) {}
+      apply();
     });
   })();
 
-  // Live-text ticker — gentle illusion that the menu bar updates.
+  // Menu bar item: opens and closes the dropdown. Plan switch: swaps what it shows.
   (function() {
-    const el = document.getElementById('liveText');
-    if (!el) return;
-    let value = 103.51;
-    setInterval(() => {
-      if (!el.textContent.startsWith('69%')) return; // only tick when on enterprise
-      value += Math.random() * 0.07;
-      const pct = Math.min(99, 69 + (value - 103.51) / 1.5);
-      el.textContent = pct.toFixed(0) + '% • $' + value.toFixed(2);
-    }, 4500);
+    const item = document.getElementById('statusItem');
+    const dropdown = document.getElementById('dropdown');
+    item.addEventListener('click', () => {
+      const scrolled = window.scrollY > 200;
+      const open = scrolled || dropdown.classList.contains('closed');
+      dropdown.classList.toggle('closed', !open);
+      item.setAttribute('aria-expanded', open);
+      if (scrolled) window.scrollTo({ top: 0 });
+    });
+    const titles = { enterprise: '69% • $104', pro: '5h 13% • wk 47%' };
+    const buttons = document.querySelectorAll('.plan-switch button');
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      const plan = btn.dataset.plan;
+      buttons.forEach(b => b.setAttribute('aria-pressed', b === btn));
+      document.querySelectorAll('.popup-stack > a').forEach(a => a.classList.toggle('on', a.dataset.plan === plan));
+      document.querySelectorAll('[data-live]').forEach(el => { el.textContent = titles[plan]; });
+    }));
+  })();
+
+  // Menu bar clock
+  (function() {
+    const el = document.getElementById('clock');
+    const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+    function tick() {
+      const now = new Date();
+      el.textContent = day.format(now).replace(',', '') + '  ' + time.format(now);
+    }
+    tick();
+    setInterval(tick, 10000);
+  })();
+
+  // Feature tabs. Without JS every pane is shown, one after the other.
+  (function() {
+    document.documentElement.classList.add('js');
+    const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+    function select(tab) {
+      tabs.forEach(t => {
+        t.setAttribute('aria-selected', t === tab);
+        t.tabIndex = t === tab ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).classList.toggle('on', t === tab);
+      });
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
   })();
 
   // Copy-to-clipboard for install command

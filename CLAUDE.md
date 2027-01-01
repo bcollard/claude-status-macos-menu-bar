@@ -57,13 +57,14 @@ claude-status-macos-menu-bar/
 │   └── CodeSignatureCheck.swift        # Diagnostics: signature/notarization check
 ├── Casks/claude-status.rb              # Homebrew cask formula
 ├── website/                            # claudestatus.runlocal.dev
-│   ├── index.html  styles.css          # single-page site, no framework
-│   ├── assets/                         # popup PNGs + favicon + OG image
+│   ├── index.html  styles.css          # macOS-desktop layout (menu bar nav, windows), no framework
+│   ├── assets/                         # popup PNGs + wallpaper SVGs + favicon + OG image
 │   └── cicd/setup-gcp-wif.sh           # one-time GCP WIF setup
 ├── .github/workflows/
 │   └── deploy-website.yaml             # push website/ → GCS bucket
 ├── scripts/
 │   ├── make_icon.swift                 # generates Resources/AppIcon.icns
+│   ├── make_wallpaper.py               # generates website/assets/wallpaper-{light,dark}.svg
 │   ├── screenshots.sh                  # generates all PNG variants
 │   └── release.sh                      # swift-bundler → sign → notarize → staple → DMG
 ├── build.sh                            # dev path: swift-bundler bundle + ad-hoc sign

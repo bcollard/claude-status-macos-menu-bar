@@ -18,8 +18,8 @@
   <meta name="description" content="Why macOS keeps asking for your Keychain password when an app reads Claude Code-credentials, and how to stop it with security commands or an automatic fix.">
   <link rel="canonical" href="https://claudestatus.runlocal.dev/claude-code-keychain-password-prompt/">
 
-  <meta name="theme-color" content="#d97757" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a1613" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#b9d0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1229" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <meta name="author" content="Baptiste Collard">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -42,7 +42,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/favicon.svg">
 
-  <link rel="stylesheet" href="/styles.css?v=v0.2.6">
+  <link rel="stylesheet" href="/styles.css?v=v0.2.6-desktop">
 
   <script type="application/ld+json">
   {
@@ -244,20 +244,30 @@
 </footer>
 
 <script>
+  // Theme toggle. Starts from the system setting; choosing the system's own value goes back to following it.
   (function() {
     const root = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    let stored = null;
-    try { stored = localStorage.getItem('cs-theme'); } catch (e) {}
-    if (stored) root.setAttribute('data-theme', stored);
-    btn.addEventListener('click', () => {
-      const cur = root.getAttribute('data-theme') || 'auto';
-      const next = cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto';
-      root.setAttribute('data-theme', next);
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const sources = document.querySelectorAll('picture source[media]');
+    let theme = 'auto';
+    try { theme = localStorage.getItem('cs-theme') || 'auto'; } catch (e) {}
+    function apply() {
+      root.setAttribute('data-theme', theme);
+      // <picture> only knows the system setting, so override its media query too
+      sources.forEach(s => {
+        s.media = theme === 'auto' ? '(prefers-color-scheme: dark)' : theme === 'dark' ? 'all' : 'not all';
+      });
+    }
+    apply();
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const system = mq.matches ? 'dark' : 'light';
+      const next = (theme === 'auto' ? system : theme) === 'dark' ? 'light' : 'dark';
+      theme = next === system ? 'auto' : next;
       try {
-        if (next === 'auto') localStorage.removeItem('cs-theme');
-        else localStorage.setItem('cs-theme', next);
+        if (theme === 'auto') localStorage.removeItem('cs-theme');
+        else localStorage.setItem('cs-theme', theme);
       } catch (e) {}
+      apply();
     });
   })();
 </script>
